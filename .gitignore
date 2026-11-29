@@ -1,0 +1,21 @@
+# Ansible temporary files
+*.retry
+
+# Vault passwords and private secrets
+.vault_pass
+.vault-password
+vault-password-file
+*secrets*.yml
+*secrets*.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
