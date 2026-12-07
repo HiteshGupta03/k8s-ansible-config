@@ -1,0 +1,5 @@
+---
+- name: Reload kernel security settings
+  ansible.builtin.command:
+    cmd: sysctl --load=/etc/sysctl.d/99-ansible-security.conf
+  changed_when: true

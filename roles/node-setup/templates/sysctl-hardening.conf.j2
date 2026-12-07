@@ -1,0 +1,4 @@
+# Managed by Ansible - Kubernetes worker node security baseline
+{% for key, value in node_setup_security_sysctl.items() %}
+{{ key }} = {{ value }}
+{% endfor %}

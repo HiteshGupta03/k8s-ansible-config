@@ -1,0 +1,15 @@
+---
+prometheus_config_namespace: monitoring
+prometheus_config_resource_name: eks-node-exporters
+
+prometheus_config_release_label: monitoring
+prometheus_config_exporter_port: 9100
+
+prometheus_config_scrape_interval: 30s
+prometheus_config_scrape_timeout: 10s
+prometheus_config_metrics_path: /metrics
+
+prometheus_config_cluster: k8s-capstone-dev
+prometheus_config_environment: dev
+
+prometheus_config_output_path: "{{ playbook_dir }}/../../k8s-gitops-config/environments/monitoring/eks-node-exporters.yaml"

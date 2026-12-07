@@ -1,0 +1,21 @@
+---
+node_setup_required_packages:
+  - audit
+  - chrony
+  - curl-minimal
+  - jq
+  - tar
+  - gzip
+
+node_setup_core_services:
+  - containerd
+  - kubelet
+  - amazon-ssm-agent
+
+node_setup_security_sysctl:
+  kernel.dmesg_restrict: "1"
+  kernel.kptr_restrict: "2"
+  fs.suid_dumpable: "0"
+  fs.protected_hardlinks: "1"
+  fs.protected_symlinks: "1"
+  kernel.randomize_va_space: "2"

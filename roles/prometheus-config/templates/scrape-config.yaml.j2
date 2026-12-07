@@ -1,0 +1,22 @@
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: {{ prometheus_config_resource_name }}
+  namespace: {{ prometheus_config_namespace }}
+  labels:
+    release: {{ prometheus_config_release_label }}
+    app.kubernetes.io/part-of: k8s-capstone
+spec:
+  jobName: eks-node-exporter
+  scrapeInterval: "{{ prometheus_config_scrape_interval }}"
+  scrapeTimeout: "{{ prometheus_config_scrape_timeout }}"
+  metricsPath: "{{ prometheus_config_metrics_path }}"
+  staticConfigs:
+    - targets:
+{% for host in prometheus_config_worker_hosts | sort %}
+        - "{{ hostvars[host]['ansible_host'] }}:{{ prometheus_config_exporter_port }}"
+{% endfor %}
+      labels:
+        cluster: {{ prometheus_config_cluster }}
+        environment: {{ prometheus_config_environment }}

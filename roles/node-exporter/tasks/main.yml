@@ -1,0 +1,97 @@
+---
+- name: Verify Amazon Linux 2023
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Amazon"
+      - ansible_distribution_major_version == "2023"
+      - ansible_architecture == "x86_64"
+    fail_msg: "This Node Exporter role currently supports Amazon Linux 2023 x86_64."
+
+- name: Create Node Exporter system group
+  ansible.builtin.group:
+    name: "{{ node_exporter_group }}"
+    system: true
+    state: present
+
+- name: Create Node Exporter system user
+  ansible.builtin.user:
+    name: "{{ node_exporter_user }}"
+    group: "{{ node_exporter_group }}"
+    system: true
+    shell: /sbin/nologin
+    home: /nonexistent
+    create_home: false
+    state: present
+
+- name: Create Node Exporter download directory
+  ansible.builtin.file:
+    path: "{{ node_exporter_download_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download verified Node Exporter release
+  ansible.builtin.get_url:
+    url: "{{ node_exporter_download_url }}"
+    dest: "{{ node_exporter_download_dir }}/{{ node_exporter_archive_name }}"
+    checksum: "sha256:{{ node_exporter_sha256 }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Extract Node Exporter archive
+  ansible.builtin.unarchive:
+    src: "{{ node_exporter_download_dir }}/{{ node_exporter_archive_name }}"
+    dest: "{{ node_exporter_download_dir }}"
+    remote_src: true
+    creates: "{{ node_exporter_download_dir }}/node_exporter-{{ node_exporter_version }}.{{ node_exporter_arch }}/node_exporter"
+
+- name: Install Node Exporter binary
+  ansible.builtin.copy:
+    src: "{{ node_exporter_download_dir }}/node_exporter-{{ node_exporter_version }}.{{ node_exporter_arch }}/node_exporter"
+    dest: "{{ node_exporter_binary_path }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install Node Exporter systemd unit
+  ansible.builtin.template:
+    src: node_exporter.service.j2
+    dest: "{{ node_exporter_service_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Node Exporter
+
+- name: Apply systemd unit changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Node Exporter
+  ansible.builtin.systemd_service:
+    name: node_exporter
+    state: started
+    enabled: true
+
+- name: Wait for Node Exporter metrics endpoint
+  ansible.builtin.wait_for:
+    host: "{{ node_exporter_listen_address }}"
+    port: "{{ node_exporter_port }}"
+    state: started
+    timeout: 30
+
+- name: Query Node Exporter metrics
+  ansible.builtin.uri:
+    url: "http://{{ node_exporter_listen_address }}:{{ node_exporter_port }}/metrics"
+    method: GET
+    status_code: 200
+    return_content: true
+  register: node_exporter_metrics_response
+
+- name: Verify Node Exporter system metrics
+  ansible.builtin.assert:
+    that:
+      - "'node_uname_info' in node_exporter_metrics_response.content"
+    success_msg: "Node Exporter is running and exposing system metrics."
+    fail_msg: "Node Exporter metrics verification failed."

@@ -1,0 +1,32 @@
+# Managed by Ansible.
+# Alertmanager configuration for the kube-prometheus-stack Helm release.
+
+alertmanager:
+  config:
+    global:
+      resolve_timeout: {{ alertmanager_resolve_timeout | to_json }}
+
+    route:
+      group_by:
+{% for label in alertmanager_group_by %}
+        - {{ label | to_json }}
+{% endfor %}
+      group_wait: {{ alertmanager_group_wait | to_json }}
+      group_interval: {{ alertmanager_group_interval | to_json }}
+      repeat_interval: {{ alertmanager_repeat_interval | to_json }}
+      receiver: {{ alertmanager_default_receiver | to_json }}
+      routes:
+        - receiver: {{ alertmanager_slack_receiver | to_json }}
+          matchers:
+{% for matcher in alertmanager_slack_matchers %}
+            - {{ matcher | to_json }}
+{% endfor %}
+
+    receivers:
+      - name: {{ alertmanager_default_receiver | to_json }}
+
+      - name: {{ alertmanager_slack_receiver | to_json }}
+        slack_configs:
+          - api_url_file: {{ alertmanager_slack_api_url_file | to_json }}
+            channel: {{ alertmanager_slack_channel | to_json }}
+            send_resolved: {{ alertmanager_slack_send_resolved | to_json }}

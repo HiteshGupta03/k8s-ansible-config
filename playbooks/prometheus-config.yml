@@ -1,0 +1,8 @@
+---
+- name: Generate GitOps Prometheus configuration from EKS inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: prometheus-config

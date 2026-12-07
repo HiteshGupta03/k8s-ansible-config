@@ -1,0 +1,28 @@
+---
+alertmanager_resolve_timeout: 5m
+
+alertmanager_group_by:
+  - alertname
+  - namespace
+
+alertmanager_group_wait: 30s
+alertmanager_group_interval: 5m
+alertmanager_repeat_interval: 4h
+
+alertmanager_default_receiver: "null"
+alertmanager_slack_receiver: slack-notifications
+
+alertmanager_slack_channel: "#k8s-alerts"
+alertmanager_slack_send_resolved: true
+
+# Existing Kubernetes Secret; Ansible will not create or read its contents.
+alertmanager_slack_secret_name: alertmanager-slack
+alertmanager_slack_secret_key: slack-webhook-url
+
+alertmanager_slack_api_url_file: "/etc/alertmanager/secrets/alertmanager-slack/slack-webhook-url"
+
+alertmanager_slack_matchers:
+  - 'alertname=~"NodeHighCPUUsage|NodeHighMemoryUsage|PrometheusTargetDown|MBeautyCakesPodCrashLooping|MBeautyCakesContainerRestarting|MBeautyCakesDeploymentUnavailable"'
+
+# Generate an additional Helm values file in the platform repository.
+alertmanager_config_output_path: "{{ playbook_dir }}/../../k8s-gitops-platform/helm/monitoring/kube-prometheus-stack/values-alertmanager-ansible.yaml"

@@ -1,0 +1,16 @@
+---
+# AWS Systems Manager connection
+ansible_connection: amazon.aws.aws_ssm
+
+ansible_aws_ssm_region: ap-south-1
+ansible_aws_ssm_profile: default
+
+# Dedicated S3 transfer bucket is supplied through ANSIBLE_SSM_BUCKET.
+ansible_aws_ssm_bucket_name: "{{ lookup('ansible.builtin.env', 'ANSIBLE_SSM_BUCKET') }}"
+
+# Amazon Linux 2023 Python interpreter
+ansible_python_interpreter: /usr/bin/python3
+
+# Privilege escalation for system configuration
+ansible_become: true
+ansible_become_method: sudo

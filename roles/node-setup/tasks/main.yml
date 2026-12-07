@@ -1,0 +1,50 @@
+---
+- name: Verify supported EKS worker operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "RedHat"
+      - ansible_distribution == "Amazon"
+      - ansible_distribution_major_version == "2023"
+    fail_msg: "This role is designed for Amazon Linux 2023 EKS workers."
+
+- name: Install required security and utility packages
+  ansible.builtin.dnf:
+    name: "{{ node_setup_required_packages }}"
+    state: present
+    update_cache: true
+
+- name: Ensure time synchronization service is enabled
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
+
+- name: Ensure audit service is enabled
+  ansible.builtin.service:
+    name: auditd
+    state: started
+    enabled: true
+
+- name: Ensure EKS worker runtime and management services are enabled
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ node_setup_core_services }}"
+
+- name: Deploy kernel security settings
+  ansible.builtin.template:
+    src: sysctl-hardening.conf.j2
+    dest: /etc/sysctl.d/99-ansible-security.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload kernel security settings
+
+- name: Configure secure default shell umask
+  ansible.builtin.template:
+    src: profile-hardening.sh.j2
+    dest: /etc/profile.d/99-ansible-hardening.sh
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,31 @@
+---
+- name: Identify discovered EKS worker nodes
+  ansible.builtin.set_fact:
+    prometheus_config_worker_hosts: "{{ groups.get('eks_workers', []) | sort }}"
+
+- name: Validate private IP availability for each worker
+  ansible.builtin.assert:
+    that:
+      - hostvars[item].ansible_host is defined
+      - hostvars[item].ansible_host | string | length > 0
+    fail_msg: "Worker {{ item }} does not have a private IP address."
+  loop: "{{ prometheus_config_worker_hosts }}"
+  when: prometheus_config_worker_hosts | length > 0
+
+- name: Create GitOps Prometheus configuration directory
+  ansible.builtin.file:
+    path: "{{ prometheus_config_output_path | dirname }}"
+    state: directory
+  when: prometheus_config_worker_hosts | length > 0
+
+- name: Generate Prometheus ScrapeConfig manifest
+  ansible.builtin.template:
+    src: scrape-config.yaml.j2
+    dest: "{{ prometheus_config_output_path }}"
+    mode: "0644"
+  when: prometheus_config_worker_hosts | length > 0
+
+- name: Report empty worker inventory
+  ansible.builtin.debug:
+    msg: "No EKS workers discovered. Existing Prometheus ScrapeConfig was left untouched."
+  when: prometheus_config_worker_hosts | length == 0

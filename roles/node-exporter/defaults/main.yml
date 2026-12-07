@@ -1,0 +1,19 @@
+---
+node_exporter_version: "1.13.1"
+node_exporter_arch: "linux-amd64"
+
+node_exporter_sha256: "5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477"
+
+node_exporter_user: node_exporter
+node_exporter_group: node_exporter
+
+node_exporter_port: 9100
+node_exporter_listen_address: "{{ ansible_default_ipv4.address }}"
+
+node_exporter_download_dir: "/var/tmp/node-exporter-{{ node_exporter_version }}"
+node_exporter_binary_path: /usr/local/bin/node_exporter
+node_exporter_service_path: /etc/systemd/system/node_exporter.service
+
+node_exporter_archive_name: "node_exporter-{{ node_exporter_version }}.{{ node_exporter_arch }}.tar.gz"
+
+node_exporter_download_url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/{{ node_exporter_archive_name }}"

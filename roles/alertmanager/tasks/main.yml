@@ -1,0 +1,25 @@
+---
+- name: Report dynamically discovered EKS workers
+  ansible.builtin.debug:
+    msg: >-
+      Generating Alertmanager configuration.
+      Dynamic inventory currently contains
+      {{ groups.get('eks_workers', []) | length }}
+      EKS worker hosts.
+
+- name: Create Alertmanager Helm values directory
+  ansible.builtin.file:
+    path: "{{ alertmanager_config_output_path | dirname }}"
+    state: directory
+
+- name: Generate Alertmanager Helm values
+  ansible.builtin.template:
+    src: alertmanager-values.yaml.j2
+    dest: "{{ alertmanager_config_output_path }}"
+    mode: "0644"
+
+- name: Report Alertmanager configuration generation
+  ansible.builtin.debug:
+    msg: >-
+      Alertmanager Helm values generated successfully.
+      Existing Slack Secret reference has been preserved.

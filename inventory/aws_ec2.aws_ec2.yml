@@ -1,0 +1,24 @@
+---
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - ap-south-1
+
+profile: default
+
+filters:
+  instance-state-name: running
+  "tag:eks:cluster-name": k8s-capstone-dev
+  "tag:eks:nodegroup-name": k8s-capstone-dev-workers
+
+hostnames:
+  - instance-id
+
+use_deprecated_tags: false
+
+groups:
+  eks_workers: "ec2_tags.get('eks:nodegroup-name', '') == 'k8s-capstone-dev-workers'"
+
+compose:
+  ansible_host: private_ip_address
+  ansible_aws_ssm_instance_id: instance_id

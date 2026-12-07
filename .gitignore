@@ -19,3 +19,31 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local Ansible files
+.ansible/
+*.log
+
+# Environment credentials and private keys
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Terraform local state and plans
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+crash.log
+
+# Additional Python environments
+ENV/
+
+# Credential files
+*credentials*
