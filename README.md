@@ -119,6 +119,22 @@ The Alertmanager configuration references an existing Kubernetes Secret for the 
 - Keeps AWS credentials and Slack webhook values outside Git.
 - Uses a Kubernetes Secret for the Alertmanager Slack webhook.
 
+## Latest Node Exporter verification
+
+On 8 December 2026, the Node Exporter playbook passed check-mode
+and normal execution on both EKS workers.
+
+- Check mode: `ok=9`, `changed=0`, `failed=0`, `skipped=4`
+  on each worker.
+- Normal execution: `ok=12`, `changed=0`, `failed=0`, `skipped=1`
+  on each worker.
+- Prometheus verified both Node Exporter targets UP.
+
+Relevant commits:
+- `a111e40` — Node Exporter check-mode verification fix.
+- `dfd0cfa` — Node Exporter scrape job label alignment.
+- GitOps Config commit `5d424fe` aligns the ScrapeConfig job name.
+
 ## Project Status
 
 Core Ansible automation and EKS monitoring integration have been implemented and tested. Refer to the project documentation and GitOps repositories for the complete deployment configuration.
