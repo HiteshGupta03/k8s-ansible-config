@@ -8,7 +8,7 @@ metadata:
     release: {{ prometheus_config_release_label }}
     app.kubernetes.io/part-of: k8s-capstone
 spec:
-  jobName: eks-node-exporter
+  jobName: node-exporter
   scrapeInterval: "{{ prometheus_config_scrape_interval }}"
   scrapeTimeout: "{{ prometheus_config_scrape_timeout }}"
   metricsPath: "{{ prometheus_config_metrics_path }}"
