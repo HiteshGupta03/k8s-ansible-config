@@ -80,6 +80,7 @@
     port: "{{ node_exporter_port }}"
     state: started
     timeout: 30
+  when: not ansible_check_mode
 
 - name: Query Node Exporter metrics
   ansible.builtin.uri:
@@ -88,6 +89,7 @@
     status_code: 200
     return_content: true
   register: node_exporter_metrics_response
+  when: not ansible_check_mode
 
 - name: Verify Node Exporter system metrics
   ansible.builtin.assert:
@@ -95,3 +97,4 @@
       - "'node_uname_info' in node_exporter_metrics_response.content"
     success_msg: "Node Exporter is running and exposing system metrics."
     fail_msg: "Node Exporter metrics verification failed."
+  when: not ansible_check_mode
